@@ -1,85 +1,109 @@
-# Spotren
+# Spotren - Prospecção avançada de Negócios Locais
 
-![Visão geral do workspace do Spotren, com navegação entre os módulos de operação e administração.](https://github.com/user-attachments/assets/06c2d5f6-903f-4d8c-8804-dbf8bed6564f)
+> **Spotren é uma plataforma SaaS B2B para transformar descoberta de mercado, qualificação de prospects e operação comercial em um fluxo único, governado por dados, permissões e regras de consumo.**
 
-*Workspace multi-tenant com navegação condicionada às capacidades do usuário autenticado.*
+![Visão geral do workspace do Spotren, com navegação entre os módulos de operação e administração.](https://github.com/user-attachments/assets/bc237c9d-7f96-4aa0-a5b5-9d0eaa154065)
 
-**Uma plataforma SaaS B2B multi-tenant para transformar descoberta de mercado e qualificação de prospects em uma operação comercial governada por dados, permissões e limites de uso.**
+*Um workspace multi-tenant em que cada área disponível reflete o nível de acesso do usuário.*
 
-O Spotren é uma aplicação web orientada a workspaces que combina prospecção local ou regional, qualificação de oportunidades e administração comercial. O produto foi desenhado para que múltiplas empresas operem na mesma plataforma com isolamento de dados, controle granular de acesso e regras próprias de plano, uso e cobrança.
+O projeto reúne duas necessidades que costumam nascer separadas: a equipe precisa encontrar e avaliar potenciais clientes, enquanto a plataforma precisa administrar empresas, usuários, planos, limites e integrações externas com segurança. O resultado é uma aplicação orientada a workspaces, na qual múltiplas empresas usam a mesma infraestrutura sem compartilhar contexto ou dados entre si.
 
-## O desafio
+## Contexto do produto
 
-![Lista de prospects com filtros, sinais de qualidade, dados de contato e estágio de qualificação.](https://github.com/user-attachments/assets/3551213c-cc95-478b-a7f7-2d5432f4dd0b)
+![Lista de prospects com filtros, dados de contato, sinais de qualidade e estágio de qualificação.](https://github.com/user-attachments/assets/fdc53c46-3e63-4879-bd4c-2459db3f35ef)
 
-*A camada de prospecção organiza informações antes dispersas em ferramentas, pesquisas e planilhas.*
+*A área de prospects substitui a pesquisa dispersa por uma base de oportunidades pesquisável e acionável.*
 
-O problema não era apenas encontrar empresas potencialmente relevantes. Era transformar um processo fragmentado, manual e pouco rastreável em um fluxo operacional: descobrir negócios, consolidar evidências, avaliar qualidade, selecionar oportunidades e prepará-las para uma abordagem comercial.
+Em processos de prospecção local ou regional, encontrar negócios relevantes é apenas o primeiro passo. As informações normalmente chegam de fontes distintas, precisam ser comparadas manualmente e acabam circulando entre planilhas, ferramentas de pesquisa e canais de comunicação. Esse modelo torna difícil saber quais oportunidades são realmente prioritárias, quem está trabalhando em cada uma delas e quais ações estão disponíveis para cada pessoa da equipe.
 
-Do ponto de vista técnico, isso exigia mais do que uma interface de listagem. A aplicação precisava preservar o contexto de cada tenant em todos os fluxos, aplicar permissões diferentes para leitura, execução, enriquecimento e administração, e sustentar regras de produto como entitlements, medição de uso e cobrança. Também era necessário separar com clareza o que pertence à identidade do usuário, o que pertence à empresa ativa e o que pertence à operação global da plataforma.
+O Spotren foi pensado para tornar esse ciclo contínuo: uma empresa solicita uma análise de mercado, recebe prospects em um contexto estruturado, revisa sinais de qualidade, qualifica oportunidades e prepara uma lista de ação. Paralelamente, a plataforma mantém as regras que permitem que esse fluxo seja vendido e operado como produto SaaS, incluindo isolamento por tenant, controle de acesso, planos, entitlements, medição de uso e billing.
 
-Outro desafio foi evitar que a camada visual se tornasse a fonte de verdade para regras críticas. Limites de plano, elegibilidade de serviços pagos, disponibilidade de resultados e autorização de ações precisavam ser resolvidos no backend, mantendo o frontend como uma experiência consistente e segura sobre contratos explícitos.
+## O fluxo central
 
-## A solução
+![Detalhe de um prospect com informações enriquecidas, sinais de priorização e ações de qualificação.](https://github.com/user-attachments/assets/f1e3e9f8-2849-416f-8bf2-6245ca99c9ea)
 
-![Detalhe de um prospect com informações enriquecidas, sinais de priorização e ações de qualificação.](INSERIR-IMAGEM-DETALHE-PROSPECT-AQUI)
+*A ficha do prospect reúne contexto suficiente para transformar descoberta em decisão comercial.*
 
-*O detalhe do prospect transforma dados de descoberta em contexto para decisão e preparação comercial.*
+O principal domínio funcional do produto é o Market Scans, o primeiro serviço pago concreto da plataforma. O fluxo começa com a solicitação de uma análise e segue para uma execução assíncrona, persistida e acompanhável. Após a conclusão, os resultados podem ser explorados em visões de tabela ou mapa, filtrados, avaliados e aprofundados individualmente.
 
-Desenvolvi o Spotren como um monorepo com responsabilidades bem delimitadas. O frontend em Next.js oferece a aplicação de workspace e as superfícies administrativas; a API em Go concentra autenticação, autorização, escopo de tenant, regras comerciais, provisionamento e persistência; e um pacote de contratos TypeScript compartilha os formatos de dados entre as camadas que dependem deles.
+Cada prospect pode carregar dados de contexto, evidências de origem, sinais de qualidade e informações enriquecidas. Em vez de tratar o resultado como uma exportação estática, a aplicação permite que a equipe avance uma oportunidade por estágios de qualificação e monte uma base mais preparada para abordagens futuras. A disponibilidade dos resultados também possui ciclo de vida próprio, com estados explícitos para acesso, expiração e exclusão lógica, preservando regras de retenção e rastreabilidade operacional.
 
-No fluxo principal, um usuário autenticado seleciona seu workspace ativo e passa a operar sempre dentro daquele contexto. As chamadas protegidas carregam o identificador do tenant, enquanto a API valida o token, resolve as memberships do usuário e aplica autorização baseada em capabilities. Essa abordagem evita que permissões sejam reduzidas a condicionais de interface e mantém a decisão de acesso centralizada na camada de negócio.
+## Arquitetura do sistema
 
-O módulo de Market Scans materializa essa arquitetura como o primeiro serviço pago do produto. Ele permite solicitar análises, acompanhar execuções, revisar resultados em formatos de tabela ou mapa, abrir detalhes de prospects, registrar qualificação e solicitar enriquecimento. A execução assíncrona e o ciclo de vida dos resultados são tratados como estados explícitos, incluindo disponibilidade, expiração e retenção auditável.
+![Diagrama que mostra a relação entre frontend, API, autenticação e dados.](https://github.com/user-attachments/assets/f1df8ae6-69cd-4d23-8cfe-82542e18662d)
 
-## Minha atuação
+*A arquitetura separa experiência web, regras de domínio, identidade e persistência de dados.*
+
+O Spotren é estruturado como um monorepo. O frontend, construído em Next.js e React, concentra a experiência de workspace e as superfícies administrativas. A API em Go concentra as regras de domínio: validação de tokens, escopo de tenant, autorização, billing, medição de uso, auditoria, provisionamento e serviços pagos. Um pacote de contratos TypeScript é compartilhado entre as camadas que precisam consumir formatos de domínio consistentes.
+
+Essa divisão evita que a interface vire fonte de verdade para regras críticas. O frontend se ocupa de apresentar estados, guiar a navegação e mediar ações do navegador por rotas BFF. A API recebe a requisição autenticada, resolve o contexto efetivo e decide se a operação pode ou não acontecer. Assim, esconder uma ação na interface melhora a experiência, mas não substitui a autorização real no backend.
+
+O PostgreSQL mantém o estado pertencente ao produto, incluindo tenants, memberships, capabilities, planos, entitlements, consumo, billing, eventos de auditoria, prospects e execuções de serviço. Manter esses dados fora do provedor de identidade permite que a aplicação evolua suas regras comerciais e de autorização sem acoplar sua modelagem ao sistema de login.
+
+## Multi-tenancy e autorização
 
 ![Tela de membros e permissões do workspace.](INSERIR-IMAGEM-MEMBROS-E-PERMISSOES-AQUI)
 
-*A gestão de membros traduz papéis de negócio em acesso controlado às superfícies da plataforma.*
+*Papéis de negócio são traduzidos em capacidades verificadas no frontend e no backend.*
 
-Atuei na concepção e na implementação da arquitetura do produto, conectando experiência de uso, contratos de domínio e regras de backend. Estruturei os fluxos de workspace, onboarding, gestão de membros, permissões, planos, consumo e billing, além das áreas administrativas utilizadas pela operação da plataforma.
+O workspace é a unidade de operação do Spotren. Cada empresa possui seus próprios membros, recursos, configurações, planos, consumo e dados de prospecção. Quando uma pessoa seleciona uma empresa ativa, as requisições protegidas passam a carregar esse contexto, e a API aplica o escopo de tenant antes de executar leituras ou alterações.
 
-Também desenvolvi a integração entre as camadas web e API por meio de contratos compartilhados e rotas BFF. No frontend, as ações sensíveis passam por rotas server-side que fazem a mediação com a API; no backend, operações mutáveis são submetidas a validações de origem, autenticação, capacidade, escopo de tenant e invariantes de domínio antes de persistir alterações.
+A identidade é fornecida pelo ZITADEL, usando Authorization Code com PKCE. No callback de autenticação, a aplicação valida o estado assinado, o `nonce` e as claims relevantes antes de criar uma sessão compacta em cookie criptografado e HTTP-only. O provedor de identidade responde quem é a pessoa; a API do Spotren responde o que ela pode fazer em cada workspace.
 
-Nas superfícies de administração, modelei a separação entre operações globais de plataforma e operações pertencentes a cada tenant. Isso inclui catálogos de capabilities, entitlements, planos, medidores de uso, provedores de pagamento e auditoria, sem misturar esses recursos com a experiência diária de uma empresa usuária.
+Essa autorização é baseada em capabilities, e não somente em papéis exibidos na tela. Por isso, o mesmo usuário pode ter diferentes níveis de acesso em empresas distintas, enquanto um operador global da plataforma continua sendo uma entidade separada de um membro de tenant. A API revalida capacidades para operações como gerenciar membros, ler resultados, executar scans, enriquecer dados, configurar billing e alterar recursos do workspace.
 
-## Tecnologias utilizadas
+## Operação comercial como parte do produto
 
-![Visão de configurações de plano, limites ou consumo do workspace.](INSERIR-IMAGEM-USO-PLANOS-OU-BILLING-AQUI)
+![Visão de plano, limites de uso, histórico de cobrança ou configuração de pagamento.](INSERIR-IMAGEM-USO-PLANOS-OU-BILLING-AQUI)
 
-*A camada comercial torna visíveis os limites e as regras que governam o uso do produto.*
+*A camada comercial conecta planos, limites e consumo às capacidades disponíveis em cada workspace.*
 
-- **Next.js e React:** aplicação web com rotas protegidas, renderização server-side quando apropriado, componentes de workspace e rotas BFF para mediação entre navegador e API.
-- **TypeScript:** tipagem da camada web e contratos compartilhados para reduzir divergências entre payloads, estados e expectativas de integração.
-- **Go:** API responsável por autenticação de requisições, autorização, regras de tenancy, operações de billing, metering, provisionamento e serviços pagos.
-- **PostgreSQL:** persistência de dados de tenant, memberships, planos, uso, billing, auditoria, prospects e execuções de serviço.
-- **ZITADEL:** provedor de identidade com fluxo Authorization Code + PKCE, validação de tokens e sessão web armazenada em cookie HTTP-only criptografado.
-- **GitHub e Vercel:** integração utilizada no provisionamento de sites gerenciados por tenant.
-- **Cloud Tasks / execução assíncrona:** suporte a tarefas de longa duração, como Market Scans, enriquecimento, outreach e provisionamento de sites, com modos locais e produção.
+O Spotren não trata planos e cobrança como configurações externas desconectadas da aplicação. O produto mantém catálogos de planos, entitlements, medidores de uso, capabilities e provedores de pagamento. Com base nesses elementos, cada tenant consegue visualizar seu plano, limites, consumo, método de pagamento e histórico de eventos comerciais.
 
-## Principais funcionalidades
+Essa camada também protege as transições de estado. Ter permissão para administrar billing não significa que qualquer mudança é válida: uma alteração de plano considera o estado comercial atual, a classificação da mudança e as regras de ciclo de vida antes de ser persistida. O mesmo raciocínio é aplicado à medição de uso, que sustenta serviços limitados por plano sem depender de contagens temporárias no frontend.
 
-![Tela de gestão de sites ou visão de provisionamento de recursos por tenant.](INSERIR-IMAGEM-SITES-OU-PROVISIONAMENTO-AQUI)
+## Processos assíncronos e integrações
 
-*O catálogo de sites conecta a gestão do workspace ao provisionamento de recursos externos por empresa.*
+![Tela de sites ou de acompanhamento do status de provisionamento.](INSERIR-IMAGEM-SITES-OU-PROVISIONAMENTO-AQUI)
 
-- **Arquitetura multi-tenant:** dados e operações são vinculados ao workspace ativo, com escopo aplicado nas rotas e serviços de backend.
-- **Autorização por capabilities:** o acesso não depende apenas do papel exibido na interface; cada ação é verificada conforme capacidades como gestão de membros, billing, execução de scans e leitura de resultados.
-- **Gestão de membros:** criação e convite de usuários, atualização de papéis, revogação de acessos e navegação ajustada às permissões efetivas.
-- **Market Scans:** solicitação de análises de mercado, persistência de execuções, revisão de prospects, filtros, qualificação, enriquecimento e acompanhamento de estados operacionais.
-- **Gestão comercial:** catálogo de planos e entitlements, comparação de planos, alteração de plano, métodos de pagamento, histórico de cobrança e políticas de downgrade.
-- **Medição de uso:** contadores, resumos e séries temporais que tornam o consumo visível e permitem aplicar limites por produto ou serviço.
-- **Provisionamento de sites:** catálogo de sites por tenant, fluxo de criação e acompanhamento de provisionamento com GitHub e Vercel.
-- **Auditoria:** registro de eventos de negócio relevantes, especialmente em mudanças de tenant, membership, plano, entitlement e billing.
-- **Localização:** suporte de interface em português do Brasil, inglês e espanhol, preservando contratos de domínio independentes da camada de apresentação.
+*Integrações externas são acompanhadas como estados de produto, não apenas como chamadas isoladas.*
 
-## Resultado
+Market Scans, enriquecimento de dados, ações de outreach e provisionamento de sites podem envolver operações que não devem bloquear a interação do usuário. Por isso, a aplicação separa aceitação da solicitação, persistência da execução e processamento do trabalho. O usuário recebe um estado compreensível na interface, enquanto a plataforma mantém informações suficientes para acompanhamento, recuperação e suporte.
 
-![Tela administrativa ou de auditoria da plataforma.](INSERIR-IMAGEM-ADMINISTRACAO-OU-AUDITORIA-AQUI)
+Em desenvolvimento, a arquitetura oferece modos locais para validar os fluxos com menos infraestrutura. Em produção, ela pode usar Cloud Tasks para despachar tarefas. Essa estratégia torna o processamento mais resiliente e permite que a interface não precise supor sucesso imediato para uma operação externa ou demorada.
 
-*As superfícies administrativas oferecem visibilidade sobre regras globais, tenants e eventos relevantes da operação.*
+O mesmo princípio aparece no catálogo de sites gerenciados por tenant. A criação de um site associa um prospect e um template, registra uma execução de provisionamento e coordena integrações com GitHub e Vercel. Cada etapa relevante é registrada no domínio do produto, permitindo distinguir criação, processamento, conclusão e falha, além de oferecer caminhos de tentativa controlada quando necessário.
 
-O Spotren cria uma base técnica para substituir uma operação comercial baseada em pesquisa manual e arquivos desconectados por um fluxo rastreável dentro de um único produto. A centralização de descoberta, qualificação e preparação de oportunidades reduz retrabalho e oferece mais contexto antes que uma equipe invista tempo em uma abordagem comercial.
+## Escopo de contribuição
 
-Na perspectiva de arquitetura, o projeto estabelece uma fundação reutilizável para novos serviços pagos: identidade externa combinada com autorização de produto própria, isolamento por tenant, contratos compartilhados, regras comerciais centralizadas, medição de uso e execução assíncrona. Com isso, a plataforma pode evoluir seus módulos sem diluir os limites de segurança e consistência que sustentam uma aplicação B2B multi-tenant.
+![Tela administrativa da plataforma, com gestão de tenants, planos, capabilities ou auditoria.](INSERIR-IMAGEM-ADMINISTRACAO-OU-AUDITORIA-AQUI)
+
+*As superfícies globais mantêm regras comerciais e operacionais separadas da experiência dos tenants.*
+
+Minha contribuição no Spotren abrangeu a definição e a implementação da base full-stack do produto. Isso incluiu modelar o conceito de workspace e suas fronteiras de acesso, conectar o fluxo de identidade ao contexto de tenant, estruturar as regras de autorização e criar as superfícies necessárias para a operação de membros, planos, uso, billing e auditoria.
+
+Também implementei a integração entre o frontend e a API por meio de contratos compartilhados e rotas BFF, com cuidado especial para que operações mutáveis fossem protegidas por verificações de origem, autenticação, capacidade, escopo de tenant e invariantes de domínio. Na prática, o trabalho envolveu transformar necessidades de produto em fluxos completos, desde o estado persistido e as regras de backend até a apresentação e o feedback na interface.
+
+No domínio de prospecção, trabalhei na evolução do Market Scans como serviço pago integrado à arquitetura comercial da plataforma. Isso envolveu persistência de execuções, acesso condicionado a entitlements e uso, ciclo de vida de resultados, visualização e qualificação de prospects, além de suporte a enriquecimento e ações posteriores no fluxo comercial.
+
+## Stack e práticas de engenharia
+
+![Trecho visual da aplicação que destaque consistência de interface ou estados de sistema.](INSERIR-IMAGEM-INTERFACE-OU-ESTADOS-AQUI)
+
+*A interface foi construída sobre estados explícitos e contratos consistentes entre as camadas do sistema.*
+
+O frontend utiliza Next.js, React e TypeScript, com suporte a localização em português do Brasil, inglês e espanhol. Os dicionários pertencem à camada de apresentação; regras de domínio e contratos permanecem independentes de idioma. Isso permite adaptar a experiência sem criar versões divergentes da lógica de negócio.
+
+No backend, Go organiza os serviços de autorização, tenancy, billing, metering e provisionamento. O PostgreSQL é usado para dados transacionais e estados operacionais. Operações que alteram entidades relacionadas, como transições comerciais e finalização de provisionamento, podem ser consolidadas em transações para preservar consistência entre plano, entitlement, consumo e recursos associados.
+
+O projeto também prioriza auditabilidade em eventos de negócio relevantes, como mudanças de tenant, memberships, planos, entitlements e billing. Em vez de depender apenas de logs técnicos, essas alterações podem ser consultadas no fluxo de auditoria do produto, melhorando a capacidade de investigação e suporte operacional.
+
+## Impacto e próximos passos
+
+![Tela final de uma operação de prospecção concluída ou de uma visão consolidada de oportunidades.](INSERIR-IMAGEM-RESULTADO-AQUI)
+
+*O produto centraliza o caminho entre descoberta de mercado e uma oportunidade pronta para ação.*
+
+O Spotren substitui uma operação baseada em pesquisa manual, arquivos desconectados e conhecimento implícito por um fluxo rastreável dentro de um único produto. A equipe passa a ter um espaço para descobrir, comparar, qualificar e preparar oportunidades, enquanto a plataforma consegue governar quem acessa cada recurso, quanto é consumido e quais mudanças relevantes ocorreram ao longo da jornada.
+
+Do ponto de vista de engenharia, o projeto estabelece uma fundação extensível para novos serviços pagos. A combinação de identidade externa, autorização de produto própria, isolamento por tenant, contratos compartilhados, medição de uso, execução assíncrona e auditoria permite expandir a plataforma sem sacrificar as fronteiras de segurança e consistência esperadas de um SaaS B2B.
