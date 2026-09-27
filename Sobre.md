@@ -1,4 +1,4 @@
-# Spotren - Prospecção avançada de Negócios Locais
+# Spotren - Inteligência de Demanda
 
 > **Spotren é uma plataforma SaaS B2B para transformar descoberta de mercado, qualificação de prospects e operação comercial em um fluxo único, governado por dados, permissões e regras de consumo.**
 
@@ -30,7 +30,7 @@ Cada prospect pode carregar dados de contexto, evidências de origem, sinais de 
 
 ## Arquitetura do sistema
 
-![Diagrama que mostra a relação entre frontend, API, autenticação e dados.](https://github.com/user-attachments/assets/f1df8ae6-69cd-4d23-8cfe-82542e18662d)
+![Diagrama que mostra a relação entre frontend, API, autenticação e dados.](https://github.com/user-attachments/assets/9496b203-80cc-4aef-b29a-b0cea255d4fe)
 
 *A arquitetura separa experiência web, regras de domínio, identidade e persistência de dados.*
 
@@ -42,7 +42,7 @@ O PostgreSQL mantém o estado pertencente ao produto, incluindo tenants, members
 
 ## Multi-tenancy e autorização
 
-![Tela de membros e permissões do workspace.](INSERIR-IMAGEM-MEMBROS-E-PERMISSOES-AQUI)
+![Tela de membros e permissões do workspace.](https://github.com/user-attachments/assets/23de7016-a60a-4c43-8803-488e50388c7e)
 
 *Papéis de negócio são traduzidos em capacidades verificadas no frontend e no backend.*
 
